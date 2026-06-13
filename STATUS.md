@@ -2,19 +2,22 @@
 
 Living memory for the build. Update as work lands. `BRIEF.md` = spec, `rubric.json` = the gates, this file = what's done / verified / next / dead ends.
 
-_Last updated: 2026-06-13 — M0 in progress._
+_Last updated: 2026-06-13 — M1 complete & verified; M2 next._
 
 ## Where we are
 
-**Milestone: M0 — scaffold.** Next.js + TypeScript on Vercel, gate harness, source connectivity confirmed.
+**M1 done.** Statute oracle live-verified against leginfo. **Next: M2 — math engine (21-day deadline + ≤2× bad-faith penalty), property tests + independent reimplementation.**
 
 ## Done & verified
 
-- _(pending first verified slice)_
+- **M1 — statute oracle.** `lib/statute/{fetch,ca,snapshot}.ts`; 9 verbatim §1950.5 citations with subdivisions ((b)(1-3) deductions, (h)(1) deadline/itemize/return, (h)(7) bad-faith forfeiture, (m) ≤2× penalty + court discretion). `gate:statute` fetches live and verifies all 9 verbatim; offline snapshot test runs in `npm test`.
+  - _Verified by fresh-context verifier:_ independently fetched §1950.5 (200, 193,100 bytes), all 9 quotes verbatim + all subdivisions correct → `STATUTE VERDICT: PASS`. `gate:statute` exit 0; `npm test` 14 tests green.
+- **M0 — scaffold (commit `c54f55e`).** Next.js 15 App Router + TS; `.gitignore` excludes `.env.local`, `node_modules`, `.next`, `.claude/settings.local.json`; `rubric.json` encodes the 6 gates; `scripts/gates/run-all.ts` reports pending/pass/fail; `vitest` + `tests/scaffold.test.ts` guard the DoD spec.
+  - _Verified by fresh-context verifier:_ `npm test` exit 0 (3 tests), `npm run build` exit 0 (clean), `npm run check:sources` exit 0 (leginfo/Lob/Anthropic all 200), secrets untracked + ignored.
 
 ## In progress
 
-- **M0 — scaffold.** Next.js app router + TS, `.gitignore` (secrets/node_modules excluded), `rubric.json` (6 gates), `STATUS.md`, source connectivity check.
+- _(none — awaiting go for M1)_
 
 ## Next (build sequence)
 

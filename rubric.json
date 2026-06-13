@@ -6,7 +6,7 @@
       "id": "statute",
       "title": "Statute oracle — every citation verbatim from live leginfo",
       "command": "npm run gate:statute",
-      "status": "pending",
+      "status": "implemented",
       "description": "No citation may exist in any generated letter that isn't string-matched to CA statute text fetched live this session."
     },
     {
