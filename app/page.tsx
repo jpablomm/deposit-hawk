@@ -442,8 +442,8 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-sand flex flex-col">
-      <header className="sticky top-0 z-50 flex items-center justify-between gap-4 px-5 py-3 bg-paper/90 backdrop-blur border-b border-line">
+    <div className="flex flex-col h-[100dvh] overflow-hidden bg-sand">
+      <header className="flex-none z-50 flex items-center justify-between gap-4 px-5 py-3 bg-paper/90 backdrop-blur border-b border-line">
         <div className="flex items-center gap-3">
           <div className="grid place-items-center w-9 h-9 rounded-[10px] bg-forest">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F1E9" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><polyline points="5 14 12 7 19 14" /><polyline points="5 19 12 12 19 19" /></svg>
@@ -459,7 +459,8 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-[460px] px-4 py-5 flex flex-col">
+      <main className="flex-1 min-h-0 overflow-y-auto">
+        <div className="mx-auto w-full max-w-[460px] px-4 py-5 flex flex-col">
         {error && (
           <p data-testid="error" className="rounded-[14px] bg-danger-bg text-danger-ink border border-danger-line px-4 py-3 text-[13.5px] mb-4">
             {error}
@@ -469,7 +470,7 @@ export default function Home() {
         <div key={step} className="dh-in flex flex-col">
           {/* ===== Screen 0 · Landing ===== */}
           {step === "landing" && (
-            <div className="flex flex-col gap-6 min-h-[calc(100vh-130px)] pt-2">
+            <div className="flex flex-col gap-6 min-h-[calc(100dvh-104px)] pt-2">
               <div className="flex justify-center pt-2 pb-1">
                 <div className="relative w-[172px] h-[152px]">
                   <div className="absolute left-[30px] top-[10px] w-[116px] h-[140px] bg-white border border-[#E7E2D7] rounded-[11px] -rotate-[5deg] py-4 px-3.5 flex flex-col gap-2 shadow-[0_18px_32px_-16px_rgba(20,45,30,.4)]">
@@ -806,6 +807,7 @@ export default function Home() {
               )}
             </section>
           )}
+        </div>
         </div>
       </main>
     </div>
