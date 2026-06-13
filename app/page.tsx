@@ -34,6 +34,8 @@ const COPY = {
     iDetailsTitle: "Solo unos datos",
     iDeposit: "Monto del depósito",
     iMoveout: "Fecha de mudanza",
+    moRel: (d: number) =>
+      d === 0 ? "hoy" : d === 1 ? "hace 1 día" : d < 0 ? `en ${-d} días` : `hace ${d} días`,
     iState: "Estado",
     iCta: "Analizar mi carta",
     rStep: "Paso 2 de 3",
@@ -76,6 +78,7 @@ const COPY = {
     leStep: "Revisar y enviar",
     leTitle: "Tu carta de demanda",
     leSub: "Léela con calma. Las citas legales ya están incluidas.",
+    leAmountDemanded: "Monto exigido",
     leGateTitle: "Antes de enviar",
     leGateNote:
       "Esto envía una carta certificada física real por USPS. No se puede deshacer una vez enviada.",
@@ -121,6 +124,8 @@ const COPY = {
     iDetailsTitle: "Just a few details",
     iDeposit: "Deposit amount",
     iMoveout: "Move-out date",
+    moRel: (d: number) =>
+      d === 0 ? "today" : d === 1 ? "1 day ago" : d < 0 ? `in ${-d} days` : `${d} days ago`,
     iState: "State",
     iCta: "Analyze my letter",
     rStep: "Step 2 of 3",
@@ -163,6 +168,7 @@ const COPY = {
     leStep: "Review & send",
     leTitle: "Your demand letter",
     leSub: "Read it over. The legal citations are already included.",
+    leAmountDemanded: "Amount demanded",
     leGateTitle: "Before you send",
     leGateNote:
       "This mails a real physical certified letter via USPS. It cannot be undone once sent.",
@@ -274,6 +280,18 @@ async function prepareImage(
       mediaType: dataUrl.slice(5, comma).split(";")[0] || "image/png",
     };
   }
+}
+
+/** Whole calendar days from ISO date `a` to ISO date `b` (b − a), or null if
+ * either is unparseable. Used for the human-readable "N days ago" intake hint,
+ * referenced to the same as-of date the adjudication engine uses. */
+function daysBetween(a: string, b: string): number | null {
+  const pa = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a);
+  const pb = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b);
+  if (!pa || !pb) return null;
+  const ua = Date.UTC(+pa[1], +pa[2] - 1, +pa[3]);
+  const ub = Date.UTC(+pb[1], +pb[2] - 1, +pb[3]);
+  return Math.round((ub - ua) / 86_400_000);
 }
 
 const CARD = "rounded-[24px] bg-paper border border-line shadow-card p-6 flex flex-col gap-4";
@@ -414,6 +432,7 @@ export default function Home() {
   const e = adj?.adjudication.entitlement;
   const subOf: Record<string, string> = {};
   for (const c of adj?.adjudication.citations ?? []) subOf[c.id] = c.subdivision;
+  const relDays = daysBetween(moveOutDate, DEMO_CASE.asOfDate);
   const needsReviewItems = (extracted ?? []).filter(
     (d) => d.confidence !== undefined && d.confidence < CONFIDENCE_THRESHOLD
   );
@@ -556,6 +575,9 @@ export default function Home() {
                     <label className="flex-1 flex flex-col gap-1.5">
                       <span className="text-[12.5px] font-semibold text-label">{t.iMoveout}</span>
                       <input data-testid="moveout-input" type="date" value={moveOutDate} onChange={(ev) => setMoveOutDate(ev.target.value)} className="h-[52px] rounded-[12px] border-[1.5px] border-line2 bg-white px-3.5 text-[14.5px] font-semibold text-ink outline-none" />
+                      {relDays !== null && relDays >= 0 && (
+                        <span data-testid="moveout-rel" className="text-[11.5px] text-subtle font-medium">{t.moRel(relDays)}</span>
+                      )}
                     </label>
                     <label className="flex-1 flex flex-col gap-1.5">
                       <span className="text-[12.5px] font-semibold text-label">{t.iState}</span>
@@ -728,6 +750,10 @@ export default function Home() {
                 <div className="flex flex-col gap-1.5">
                   <h2 className="font-serif text-[23px] font-semibold text-forest m-0">{t.leTitle}</h2>
                   <p className="text-[14px] leading-[1.45] text-muted m-0">{t.leSub}</p>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-[12px] bg-cite-bg border border-cite-line px-4 py-3">
+                  <span className="text-[11px] font-bold tracking-[1.4px] uppercase text-cite-ink">{t.leAmountDemanded}</span>
+                  <span data-testid="amount-demanded" className="font-serif text-[22px] font-semibold text-forest -tracking-[0.3px]">{formatUSD(adj.letter.demandCents)}</span>
                 </div>
                 <pre data-testid="letter-preview" className="whitespace-pre-wrap font-serif text-[13px] leading-[1.6] text-[#33403a] bg-[#FFFDF7] border border-[#E9E3D6] rounded-[14px] p-5 max-h-[340px] overflow-auto">{adj.letter.text}</pre>
 
