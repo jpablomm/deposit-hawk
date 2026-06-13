@@ -217,6 +217,51 @@ const Ico = {
   ),
 };
 
+/** Downscale + re-encode a photo client-side before upload. Phone photos are
+ * many MB; base64 inflates them ~33% and blows past the serverless request-body
+ * limit. Capping the long edge at ~1600px (well within Claude vision's sweet
+ * spot for OCR) keeps the payload to a few hundred KB. Honors EXIF orientation. */
+async function prepareImage(
+  file: File
+): Promise<{ imageBase64: string; mediaType: string }> {
+  const MAX_EDGE = 1600;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no 2d context");
+    ctx.fillStyle = "#fff"; // flatten any transparency for JPEG
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    let quality = 0.85;
+    let dataUrl = canvas.toDataURL("image/jpeg", quality);
+    while (dataUrl.length > 3_500_000 && quality > 0.4) {
+      quality -= 0.15;
+      dataUrl = canvas.toDataURL("image/jpeg", quality);
+    }
+    return { imageBase64: dataUrl.split(",")[1], mediaType: "image/jpeg" };
+  } catch {
+    // Fallback (e.g. createImageBitmap unsupported): raw read, small images only.
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = () => reject(new Error("could not read file"));
+      r.readAsDataURL(file);
+    });
+    const comma = dataUrl.indexOf(",");
+    return {
+      imageBase64: dataUrl.slice(comma + 1),
+      mediaType: dataUrl.slice(5, comma).split(";")[0] || "image/png",
+    };
+  }
+}
+
 export default function Home() {
   const [lang, setLang] = useState<Lang>("es");
   const t = COPY[lang];
@@ -247,15 +292,7 @@ export default function Home() {
     setSent(null);
     setSc100(null);
     try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result));
-        r.onerror = () => reject(new Error("could not read file"));
-        r.readAsDataURL(file);
-      });
-      const comma = dataUrl.indexOf(",");
-      const imageBase64 = dataUrl.slice(comma + 1);
-      const mediaType = dataUrl.slice(5, comma).split(";")[0] || "image/png";
+      const { imageBase64, mediaType } = await prepareImage(file);
       const res = await fetch("/api/extract", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
