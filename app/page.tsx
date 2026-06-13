@@ -35,7 +35,8 @@ const COPY = {
       "Fotografía la carta de deducciones de tu casero, o ingresa los datos.",
     capture: "Fotografía la carta",
     captureSub: "La leemos con Claude (visión)",
-    reading: "Leyendo la carta…",
+    reading: "Leyendo tu carta…",
+    readingSub: "Claude está leyendo cada línea de la carta de tu arrendador.",
     extractedTitle: (n: number) => `${n} deducción(es) detectada(s)`,
     needsReview: "revisar",
     detailsTitle: "Detalles del caso",
@@ -115,7 +116,8 @@ const COPY = {
       "Photograph your landlord's deduction letter, or enter the details.",
     capture: "Photograph the letter",
     captureSub: "Read by Claude vision",
-    reading: "Reading the letter…",
+    reading: "Reading your letter…",
+    readingSub: "Claude is reading every line of your landlord's letter.",
     extractedTitle: (n: number) => `${n} deduction(s) detected`,
     needsReview: "review",
     detailsTitle: "Case details",
@@ -415,18 +417,7 @@ export default function Home() {
             <p className="text-[14.5px] leading-[1.5] text-muted m-0">{t.intakeSub}</p>
           </div>
 
-          {/* camera capture → hidden file input */}
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            className="flex flex-col items-center justify-center gap-3 w-full py-8 px-4 border-2 border-dashed border-[#C9D2C8] rounded-[18px] bg-[#F4F6F1] hover:bg-[#EEF3EC] transition-colors"
-          >
-            <span className="grid place-items-center w-[58px] h-[58px] rounded-[18px] bg-pine text-[#F4F1E9] shadow-btn">{Ico.camera}</span>
-            <span className="flex flex-col items-center gap-0.5">
-              <span className="text-[16px] font-bold text-ink">{t.capture}</span>
-              <span className="text-[13px] text-label">{busy === "extract" ? t.reading : t.captureSub}</span>
-            </span>
-          </button>
+          {/* hidden file input — always present (upload trigger + e2e hook) */}
           <input
             ref={fileRef}
             data-testid="photo-input"
@@ -439,7 +430,49 @@ export default function Home() {
             }}
           />
 
-          {extracted && (
+          {busy === "extract" ? (
+            /* ===== Screen 2 · Reading (scan animation) ===== */
+            <div data-testid="reading" className="flex flex-col items-center justify-center gap-6 py-9">
+              <div
+                className="relative w-[152px] h-[190px] rounded-[12px] overflow-hidden border border-line2 shadow-[0_16px_30px_-16px_rgba(20,45,30,.35)]"
+                style={{ background: "repeating-linear-gradient(135deg,#F0ECE2,#F0ECE2 9px,#F6F3EB 9px,#F6F3EB 18px)" }}
+              >
+                <div className="absolute left-[14px] right-[14px] top-5 flex flex-col gap-[9px]">
+                  <div className="h-1.5 w-[80%] rounded-[3px]" style={{ background: "rgba(120,128,112,.28)" }} />
+                  <div className="h-1.5 w-[64%] rounded-[3px]" style={{ background: "rgba(120,128,112,.22)" }} />
+                  <div className="h-1.5 w-[90%] rounded-[3px]" style={{ background: "rgba(120,128,112,.22)" }} />
+                  <div className="h-1.5 w-[50%] rounded-[3px]" style={{ background: "rgba(120,128,112,.22)" }} />
+                </div>
+                <div
+                  className="dh-scan absolute left-0 right-0 h-[3px]"
+                  style={{ background: "linear-gradient(90deg,transparent,#3a8f63,transparent)", boxShadow: "0 0 16px 4px rgba(58,143,99,.55)" }}
+                />
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <h3 className="font-serif text-[22px] font-semibold text-forest m-0">{t.reading}</h3>
+                <p className="text-[14px] text-muted text-center max-w-[240px] leading-[1.5] m-0">{t.readingSub}</p>
+              </div>
+              <div className="flex gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-pine dh-pulse" />
+                <span className="w-2 h-2 rounded-full bg-pine dh-pulse" style={{ animationDelay: ".2s" }} />
+                <span className="w-2 h-2 rounded-full bg-pine dh-pulse" style={{ animationDelay: ".4s" }} />
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="flex flex-col items-center justify-center gap-3 w-full py-8 px-4 border-2 border-dashed border-[#C9D2C8] rounded-[18px] bg-[#F4F6F1] hover:bg-[#EEF3EC] transition-colors"
+            >
+              <span className="grid place-items-center w-[58px] h-[58px] rounded-[18px] bg-pine text-[#F4F1E9] shadow-btn">{Ico.camera}</span>
+              <span className="flex flex-col items-center gap-0.5">
+                <span className="text-[16px] font-bold text-ink">{t.capture}</span>
+                <span className="text-[13px] text-label">{t.captureSub}</span>
+              </span>
+            </button>
+          )}
+
+          {extracted && busy !== "extract" && (
             <ul data-testid="extracted" className="list-none m-0 p-0 flex flex-col gap-2">
               {extracted.map((d, i) => {
                 const low = d.confidence !== undefined && d.confidence < CONFIDENCE_THRESHOLD;

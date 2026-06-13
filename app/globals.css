@@ -38,3 +38,18 @@ body {
 .dh-pulse {
   animation: dhpulse 1.4s ease-in-out infinite;
 }
+@keyframes dhscan {
+  0% {
+    top: 5%;
+  }
+  50% {
+    top: 86%;
+  }
+  100% {
+    top: 5%;
+  }
+}
+.dh-scan {
+  top: 5%;
+  animation: dhscan 2.1s ease-in-out infinite;
+}
