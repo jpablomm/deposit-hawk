@@ -8,6 +8,8 @@ export type Address = {
   /** 2-letter state code */
   state: string;
   zip: string;
+  phone?: string;
+  email?: string;
 };
 
 /** Categories a claimed deduction can fall into. The first three are permissible
@@ -43,4 +45,6 @@ export type DepositCase = {
   deductions: ClaimedDeduction[];
   /** explicit override; if undefined, bad faith is derived during adjudication */
   badFaithAsserted?: boolean;
+  /** county where the small-claims case would be filed (for SC-100) */
+  filingCounty?: string;
 };

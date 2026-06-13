@@ -20,7 +20,7 @@
       "id": "form",
       "title": "Form oracle — populated SC-100 re-parses to the case data",
       "command": "npm run gate:form",
-      "status": "pending",
+      "status": "implemented",
       "description": "Fill the official CA SC-100; re-parse the output PDF; assert every populated field equals the source case data."
     },
     {

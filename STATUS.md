@@ -2,14 +2,17 @@
 
 Living memory for the build. Update as work lands. `BRIEF.md` = spec, `rubric.json` = the gates, this file = what's done / verified / next / dead ends.
 
-_Last updated: 2026-06-13 — M2 complete & verified; M3 next._
+_Last updated: 2026-06-13 — M1-M6 core complete & verified; M7 (UI + deploy + e2e) next._
 
 ## Where we are
 
-**M2 done.** Deterministic §1950.5 math engine, dual-implementation agreement to the cent. **Next: M3 — intake (typed + photo) with Claude vision extraction, low-confidence → needs-review.**
+**4 of 6 gates implemented & green** (statute, math, form, act). Backend vertical is complete: statute → math → adjudication → letter → Lob → SC-100. **Next: M7 — UI (intake → adjudicate → confirm → letter → SC-100) wired to API routes, deploy to Vercel, Playwright e2e + grounding gate against the live URL.** Then Claude-vision photo intake as the last enhancement.
 
 ## Done & verified
 
+- **M6 — SC-100 form oracle.** `lib/sc100/{fields,pdf,source}.ts`. Official encrypted/XFA SC-100 (bundled from courts.ca.gov) is unparseable by pdf-lib; **MuPDF** fills + reads it (dynamic import; declared `serverExternalPackages`). `gate:form` fills 16 fields then re-parses → every field equals the case data. _Verified: gate:form exit 0, 16/16 fields match + valid PDF._
+- **M5 — act round-trip (Lob).** verify + certified letter + rendered PDF. _Verified: gate:act exit 0 — deliverable, ltr_ id, USPS tracking, real PDF._
+- **M3/M4 core — adjudication + grounded demand letter** (commit 55261fc).
 - **M2 — math engine.** `lib/math/{types,california,california.independent}.ts` + `lib/util/date.ts` (UTC calendar-day math). Integer cents only. Primary + an independent impl (written by a fresh context from statute text alone, imports only types). 21-day deadline ((h)(1)), ≤2× deposit statutory damages ((m)), actual damages = max(0, deposit − returned − lawful).
   - _Verified:_ `gate:math` exit 0 — agreement test (5000 random cases, field-by-field equality to the cent) + 10 property/worked-example tests. Fresh-context verifier confirmed independence + gate pass → `MATH VERDICT: PASS`. `npm test` 25 tests green.
 - **M1 — statute oracle.** `lib/statute/{fetch,ca,snapshot}.ts`; 9 verbatim §1950.5 citations with subdivisions ((b)(1-3) deductions, (h)(1) deadline/itemize/return, (h)(7) bad-faith forfeiture, (m) ≤2× penalty + court discretion). `gate:statute` fetches live and verifies all 9 verbatim; offline snapshot test runs in `npm test`.

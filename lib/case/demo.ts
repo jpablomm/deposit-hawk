@@ -15,7 +15,10 @@ export const DEMO_CASE: DepositCase = {
     city: "Mountain View",
     state: "CA",
     zip: "94043",
+    phone: "650-555-0142",
+    email: "alex.tenant@example.com",
   },
+  filingCounty: "Santa Clara",
   landlord: {
     name: "Pacific Property Management",
     line1: "1 Dr Carlton B Goodlett Pl",
