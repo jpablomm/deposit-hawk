@@ -26,9 +26,16 @@ test("landing → intake → verdict → letter → sent → SC-100", async ({ p
     "No later than 21 calendar days after the tenant has vacated the premises"
   );
 
+  // Regression guard — screens SWITCH, they don't stack: prior-screen elements
+  // (landing's start-btn, intake's deposit-input) must be unmounted on the verdict.
+  await expect(page.getByTestId("start-btn")).toHaveCount(0);
+  await expect(page.getByTestId("deposit-input")).toHaveCount(0);
+
   // 3 — Advance to the letter screen; the letter cites the section.
   await page.getByTestId("to-letter-btn").click();
   await expect(page.getByTestId("letter-preview")).toContainText("§ 1950.5");
+  // The verdict screen has unmounted (not merely scrolled past).
+  await expect(page.getByTestId("max-recovery")).toHaveCount(0);
 
   // 4 — Human confirmation gate, then send.
   await page.getByTestId("send-btn").click();
