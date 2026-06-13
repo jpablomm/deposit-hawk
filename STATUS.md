@@ -2,14 +2,25 @@
 
 Living memory for the build. Update as work lands. `BRIEF.md` = spec, `rubric.json` = the gates, this file = what's done / verified / next / dead ends.
 
-_Last updated: 2026-06-13 — M1-M6 core complete & verified; M7 (UI + deploy + e2e) next._
+_Last updated: 2026-06-13 — DEPLOYED; all 6 gates green against the live URL; independently verified._
 
 ## Where we are
 
-**4 of 6 gates implemented & green** (statute, math, form, act). Backend vertical is complete: statute → math → adjudication → letter → Lob → SC-100. **Next: M7 — UI (intake → adjudicate → confirm → letter → SC-100) wired to API routes, deploy to Vercel, Playwright e2e + grounding gate against the live URL.** Then Claude-vision photo intake as the last enhancement.
+**DONE — California vertical slice is live and all six gates pass on the deployed URL.**
+- Live URL: https://deposit-hawk-hq8jyi61z-jpablomms-projects.vercel.app (alias deposit-hawk.vercel.app)
+- `npm run gates -- --url=<live>` → `6 pass · 0 fail · 0 pending`, exit 0.
+- Fresh-context verifier independently reproduced the pass → `DEPLOY VERDICT: PASS`.
+
+**Next (enhancements, not required for DoD):** Claude-vision photo intake (typed intake is the current path); states 2+; richer intake editing.
+
+**Operational notes:**
+- Vercel Authentication (Deployment Protection) was disabled on the project (user-authorized) so the URL is public for the gates + demo.
+- First deploy of the new project landed as the production target (no prior prod to clobber).
+- ⚠️ ANTHROPIC_API_KEY surfaced in Vercel CLI error output during deploy — consider rotating.
 
 ## Done & verified
 
+- **M7 — UI + API routes + deploy + e2e.** Linear flow (intake → adjudicate → confirm gate → certified letter → SC-100) in `app/page.tsx`; route handlers `/api/{adjudicate,letter/send,sc100}` (server-enforced confirm gate). Deployed to Vercel; Playwright e2e + grounding drive the live URL. _Verified: all 6 gates green vs live URL; fresh-context DEPLOY VERDICT: PASS._
 - **M6 — SC-100 form oracle.** `lib/sc100/{fields,pdf,source}.ts`. Official encrypted/XFA SC-100 (bundled from courts.ca.gov) is unparseable by pdf-lib; **MuPDF** fills + reads it (dynamic import; declared `serverExternalPackages`). `gate:form` fills 16 fields then re-parses → every field equals the case data. _Verified: gate:form exit 0, 16/16 fields match + valid PDF._
 - **M5 — act round-trip (Lob).** verify + certified letter + rendered PDF. _Verified: gate:act exit 0 — deliverable, ltr_ id, USPS tracking, real PDF._
 - **M3/M4 core — adjudication + grounded demand letter** (commit 55261fc).

@@ -10,7 +10,29 @@ Deposit Hawk — a tool that *acts* for a US renter whose landlord illegally wit
 
 ## Current state
 
-As of repo creation there is **no code, no build system, and no commits** — only `BRIEF.md`. The first build task per the brief is verifying CA Civil Code §1950.5 verbatim against the live leginfo source. When you establish the stack, tests, and deploy, **update this file** with the real build/lint/test/run commands (including how to run a single test) and the architecture map. Don't invent commands before they exist.
+The California vertical slice is **built, deployed, and passing all six gates on the live URL**. Stack: Next.js 15 (App Router, TS) on Vercel; vitest + fast-check for unit/property tests; Playwright for e2e; MuPDF (SC-100 fill, server-only) + pdf-lib; Lob (certified mail).
+
+### Commands
+- `npm run dev` — local dev server.
+- `npm run build` / `npm start` — production build / serve.
+- `npm test` — vitest unit/property suite (offline, fast; this is what the Stop hook runs). Single file: `npx vitest run tests/math/california.test.ts`. Single test: `npx vitest run -t "<name>"`.
+- `npm run typecheck` — `tsc --noEmit`.
+- `npm run check:sources` — confirm leginfo / Lob / Anthropic respond this session.
+- **Gates** (the DoD): `npm run gates -- --url=<deployed-url>` runs all six from `rubric.json`. Individually: `gate:statute` (live leginfo verbatim), `gate:math` (property + independent reimpl), `gate:form` (SC-100 oracle), `gate:act` (Lob round-trip), `gate:e2e` (Playwright; targets `DEPLOY_URL` or localhost:3100).
+
+### Architecture
+- `lib/statute/` — fetch + normalize CA Civ. §1950.5 from leginfo; `ca.ts` holds the 9 verbatim citations (the ONLY legal language used anywhere); `snapshot.ts` is the live-verified offline snapshot.
+- `lib/math/` — `california.ts` (primary) + `california.independent.ts` (written from statute alone); cross-checked to the cent. Integer cents only; the model never computes money.
+- `lib/adjudicate/` — fixed category→ruling table (no model), feeds the math engine, derives bad faith.
+- `lib/letter/` — deterministic demand letter; all statute language interpolated verbatim from `ca.ts`.
+- `lib/lob/` — address verification + certified-letter creation (server-only).
+- `lib/sc100/` — `fields.ts` (pure case→field map), `pdf.ts` (MuPDF fill/read; dynamic import; `serverExternalPackages`), bundled official form at `data/forms/sc100.pdf`.
+- `app/` — single linear UI + `app/api/{adjudicate,letter/send,sc100}` route handlers (nodejs runtime; send enforces the confirmation gate server-side).
+
+### Gotchas
+- The official SC-100 is encrypted + XFA-hybrid: **pdf-lib cannot parse it; use MuPDF**. MuPDF is ESM with top-level await → import it dynamically (`await import("mupdf")`), and keep `.mts` for any standalone script that imports it statically.
+- Local e2e uses **port 3100** (3000 collides with another dev app on this machine).
+- The deployed URL has Vercel Deployment Protection disabled (public) so gates/judges can reach it.
 
 ## Operating contract (from BRIEF.md — honor these)
 
