@@ -18,7 +18,7 @@ The California vertical slice is **built, deployed, and passing all six gates on
 - `npm test` — vitest unit/property suite (offline, fast; this is what the Stop hook runs). Single file: `npx vitest run tests/math/california.test.ts`. Single test: `npx vitest run -t "<name>"`.
 - `npm run typecheck` — `tsc --noEmit`.
 - `npm run check:sources` — confirm leginfo / Lob / Anthropic respond this session.
-- **Gates** (the DoD): `npm run gates -- --url=<deployed-url>` runs all six from `rubric.json`. Individually: `gate:statute` (live leginfo verbatim), `gate:math` (property + independent reimpl), `gate:form` (SC-100 oracle), `gate:act` (Lob round-trip), `gate:e2e` (Playwright; targets `DEPLOY_URL` or localhost:3100).
+- **Gates** (the DoD): `npm run gates -- --url=<deployed-url>` runs all seven from `rubric.json`. Individually: `gate:statute` (live leginfo verbatim), `gate:math` (property + independent reimpl), `gate:form` (SC-100 oracle), `gate:act` (Lob round-trip), `gate:extract` (Claude vision reads the fixture letter), `gate:e2e` (Playwright; targets `DEPLOY_URL` or localhost:3100; includes the photo-intake flow). `grounding` reuses the e2e command.
 
 ### Architecture
 - `lib/statute/` — fetch + normalize CA Civ. §1950.5 from leginfo; `ca.ts` holds the 9 verbatim citations (the ONLY legal language used anywhere); `snapshot.ts` is the live-verified offline snapshot.
@@ -27,7 +27,8 @@ The California vertical slice is **built, deployed, and passing all six gates on
 - `lib/letter/` — deterministic demand letter; all statute language interpolated verbatim from `ca.ts`.
 - `lib/lob/` — address verification + certified-letter creation (server-only).
 - `lib/sc100/` — `fields.ts` (pure case→field map), `pdf.ts` (MuPDF fill/read; dynamic import; `serverExternalPackages`), bundled official form at `data/forms/sc100.pdf`.
-- `app/` — single linear UI + `app/api/{adjudicate,letter/send,sc100}` route handlers (nodejs runtime; send enforces the confirmation gate server-side).
+- `lib/vision/extract.ts` — Claude vision (Anthropic SDK, claude-opus-4-8, forced `tool_choice`) reads a photographed deduction letter into line items; `mapExtraction` is the pure, tested mapping; low-confidence/unknown-category items become needs-review. Fixture: `tests/fixtures/deduction-letter.png`.
+- `app/` — single linear UI + `app/api/{adjudicate,letter/send,sc100,extract}` route handlers (nodejs runtime; send enforces the confirmation gate server-side).
 
 ### Gotchas
 - The official SC-100 is encrypted + XFA-hybrid: **pdf-lib cannot parse it; use MuPDF**. MuPDF is ESM with top-level await → import it dynamically (`await import("mupdf")`), and keep `.mts` for any standalone script that imports it statically.

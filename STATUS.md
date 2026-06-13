@@ -2,16 +2,17 @@
 
 Living memory for the build. Update as work lands. `BRIEF.md` = spec, `rubric.json` = the gates, this file = what's done / verified / next / dead ends.
 
-_Last updated: 2026-06-13 — DEPLOYED; all 6 gates green against the live URL; independently verified._
+_Last updated: 2026-06-13 — Claude-vision photo intake shipped; all 7 gates green against the live URL; independently verified._
 
 ## Where we are
 
-**DONE — California vertical slice is live and all six gates pass on the deployed URL.**
-- Live URL: https://deposit-hawk-hq8jyi61z-jpablomms-projects.vercel.app (alias deposit-hawk.vercel.app)
-- `npm run gates -- --url=<live>` → `6 pass · 0 fail · 0 pending`, exit 0.
-- Fresh-context verifier independently reproduced the pass → `DEPLOY VERDICT: PASS`.
+**DONE — California vertical slice + Claude-vision photo intake are live; all 7 gates pass on the deployed URL.**
+- **Vision-enabled URL (verified):** https://deposit-hawk-eoowx24dn-jpablomms-projects.vercel.app
+- `npm run gates -- --url=<live>` → `7 pass · 0 fail · 0 pending`, exit 0 (statute, math, form, act, extract, e2e, grounding).
+- Fresh-context verifier independently POSTed the fixture to the deployed /api/extract (3 items = $2,000) and reproduced the gate pass → `VISION DEPLOY VERDICT: PASS`.
+- ⚠️ The vision build is a **Preview** deployment; the production alias `deposit-hawk.vercel.app` still points to the earlier pre-vision build. Promote with `vercel --prod` when ready (production action — left to user).
 
-**Next (enhancements, not required for DoD):** Claude-vision photo intake (typed intake is the current path); states 2+; richer intake editing.
+**Next (enhancements, not required for DoD):** states 2+; handwriting demo; richer intake editing.
 
 **Operational notes:**
 - Vercel Authentication (Deployment Protection) was disabled on the project (user-authorized) so the URL is public for the gates + demo.
@@ -20,6 +21,7 @@ _Last updated: 2026-06-13 — DEPLOYED; all 6 gates green against the live URL; 
 
 ## Done & verified
 
+- **Vision photo intake.** `lib/vision/extract.ts` (Anthropic SDK, claude-opus-4-8, forced tool_choice), `/api/extract`, UI photo upload → extracted line items (needs-review badges) flow into adjudication. `gate:extract` (live vision on a Chromium-rendered fixture) + offline `tests/vision/parse.test.ts` + e2e photo-intake test. _Verified: 7 gates green on the live URL; fresh-context verifier hit deployed /api/extract → 3 items = $2,000 → `VISION DEPLOY VERDICT: PASS`._
 - **M7 — UI + API routes + deploy + e2e.** Linear flow (intake → adjudicate → confirm gate → certified letter → SC-100) in `app/page.tsx`; route handlers `/api/{adjudicate,letter/send,sc100}` (server-enforced confirm gate). Deployed to Vercel; Playwright e2e + grounding drive the live URL. _Verified: all 6 gates green vs live URL; fresh-context DEPLOY VERDICT: PASS._
 - **M6 — SC-100 form oracle.** `lib/sc100/{fields,pdf,source}.ts`. Official encrypted/XFA SC-100 (bundled from courts.ca.gov) is unparseable by pdf-lib; **MuPDF** fills + reads it (dynamic import; declared `serverExternalPackages`). `gate:form` fills 16 fields then re-parses → every field equals the case data. _Verified: gate:form exit 0, 16/16 fields match + valid PDF._
 - **M5 — act round-trip (Lob).** verify + certified letter + rendered PDF. _Verified: gate:act exit 0 — deliverable, ltr_ id, USPS tracking, real PDF._
