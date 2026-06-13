@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { DEMO_CASE } from "@/lib/case/demo";
 import { formatUSD } from "@/lib/letter/demand";
-import type { DepositCase } from "@/lib/case/types";
+import type { DepositCase, ClaimedDeduction } from "@/lib/case/types";
 import type { Adjudication } from "@/lib/adjudicate/california";
 import type { DemandLetter } from "@/lib/letter/demand";
+
+const CONFIDENCE_THRESHOLD = 0.6;
 
 type AdjudicateResponse = {
   case: DepositCase;
@@ -35,12 +37,45 @@ export default function Home() {
   const [sc100, setSc100] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [extracted, setExtracted] = useState<ClaimedDeduction[] | null>(null);
 
   const caseData = (): DepositCase => ({
     ...DEMO_CASE,
     depositCents: Math.round(depositDollars * 100),
     moveOutDate,
+    deductions: extracted ?? DEMO_CASE.deductions,
   });
+
+  async function onPhoto(file: File) {
+    setBusy("extract");
+    setError(null);
+    setAdj(null);
+    setSent(null);
+    setSc100(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = () => reject(new Error("could not read file"));
+        r.readAsDataURL(file);
+      });
+      const comma = dataUrl.indexOf(",");
+      const imageBase64 = dataUrl.slice(comma + 1);
+      const mediaType = dataUrl.slice(5, comma).split(";")[0] || "image/png";
+      const res = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64, mediaType }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error ?? `extract failed (${res.status})`);
+      setExtracted(data.deductions as ClaimedDeduction[]);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function adjudicate() {
     setBusy("adjudicate");
@@ -148,9 +183,50 @@ export default function Home() {
         </div>
         <p className="muted" style={{ margin: "8px 0" }}>
           Landlord withheld the full deposit, citing: {" "}
-          {DEMO_CASE.deductions.map((d) => `${d.label} (${formatUSD(d.amountCents)})`).join("; ")}.
-          No itemized statement or refund received.
+          {(extracted ?? DEMO_CASE.deductions)
+            .map((d) => `${d.label} (${formatUSD(d.amountCents)})`)
+            .join("; ")}
+          . No itemized statement or refund received.
         </p>
+
+        <div style={{ margin: "12px 0" }}>
+          <label data-testid="photo-label" style={{ fontWeight: 600 }}>
+            Or photograph the landlord&apos;s deduction letter (read by Claude vision):
+          </label>
+          <br />
+          <input
+            data-testid="photo-input"
+            type="file"
+            accept="image/*"
+            onChange={(ev) => {
+              const f = ev.target.files?.[0];
+              if (f) onPhoto(f);
+            }}
+            style={{ marginTop: 6 }}
+          />
+          {busy === "extract" && <span className="muted"> reading letter…</span>}
+        </div>
+
+        {extracted && (
+          <div data-testid="extracted" className="card" style={{ background: "#f4f6f8", margin: "12px 0" }}>
+            <strong>Extracted {extracted.length} line item(s) from the photo:</strong>
+            <ul style={{ margin: "8px 0 0" }}>
+              {extracted.map((d, i) => (
+                <li key={i}>
+                  {d.label} — {formatUSD(d.amountCents)} —{" "}
+                  <span className="muted">{d.category}</span>
+                  {d.confidence !== undefined && d.confidence < CONFIDENCE_THRESHOLD && (
+                    <strong data-testid="needs-review" style={{ color: "#8a5a00" }}>
+                      {" "}
+                      · needs review
+                    </strong>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <button data-testid="adjudicate-btn" onClick={adjudicate} disabled={busy === "adjudicate"}>
           {busy === "adjudicate" ? "Adjudicating…" : "Adjudicate against California law"}
         </button>

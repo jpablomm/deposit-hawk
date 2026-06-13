@@ -17,10 +17,12 @@
     "gate:math": "vitest run tests/math",
     "gate:form": "tsx scripts/gates/form.ts",
     "gate:act": "tsx scripts/gates/act.ts",
+    "gate:extract": "tsx scripts/gates/extract.ts",
     "gate:e2e": "playwright test",
     "gates": "tsx scripts/gates/run-all.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.104.1",
     "@cantoo/pdf-lib": "^2.7.1",
     "mupdf": "^1.27.0",
     "next": "^15.1.0",

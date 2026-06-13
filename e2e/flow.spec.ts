@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import path from "node:path";
 
 /**
  * GATE: end-to-end + grounding. Drives the whole flow against baseURL (the live
@@ -39,4 +40,24 @@ test("intake → adjudicate → confirm → certified letter → SC-100", async 
   await expect(page.getByTestId("sc100-status")).toContainText("populated fields", {
     timeout: 45_000,
   });
+});
+
+/**
+ * Photo intake: upload the landlord's deduction letter, Claude vision extracts
+ * line items, and the extracted data flows into adjudication on the live URL.
+ */
+test("photo intake → vision extract → adjudicate", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByTestId("photo-input")
+    .setInputFiles(path.join(process.cwd(), "tests/fixtures/deduction-letter.png"));
+
+  // Vision extraction populates line items (live Anthropic call).
+  await expect(page.getByTestId("extracted")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("extracted").locator("li").first()).toBeVisible();
+
+  // Extracted data flows into adjudication and produces a real, non-zero demand.
+  await page.getByTestId("adjudicate-btn").click();
+  await expect(page.getByTestId("wrongfully-withheld")).toHaveText(/\$[1-9]/);
+  await expect(page.getByTestId("letter-preview")).toContainText("§ 1950.5");
 });

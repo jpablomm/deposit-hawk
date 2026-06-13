@@ -31,6 +31,13 @@
       "description": "Create a Lob letter object (test mode), confirm its render URL returns a valid PDF, and confirm the recipient address passes Lob verification."
     },
     {
+      "id": "extract",
+      "title": "Vision extract — Claude reads the deduction letter into structured line items",
+      "command": "npm run gate:extract",
+      "status": "implemented",
+      "description": "Claude vision extracts deduction line items from a photographed letter; amounts/categories/confidence are sane and low-confidence items route to needs-review (never auto-guessed)."
+    },
+    {
       "id": "e2e",
       "title": "End-to-end — Playwright drives the full flow on the live URL",
       "command": "npm run gate:e2e",

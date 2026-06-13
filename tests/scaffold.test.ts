@@ -14,10 +14,10 @@ describe("rubric.json (definition of done)", () => {
     expect(rubric.definitionOfDone.length).toBeGreaterThan(50);
   });
 
-  it("declares exactly the six brief gates", () => {
+  it("declares the brief gates plus the vision-extract gate", () => {
     const ids = rubric.gates.map((g: { id: string }) => g.id).sort();
     expect(ids).toEqual(
-      ["act", "e2e", "form", "grounding", "math", "statute"].sort()
+      ["act", "e2e", "extract", "form", "grounding", "math", "statute"].sort()
     );
   });
 
