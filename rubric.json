@@ -34,14 +34,14 @@
       "id": "e2e",
       "title": "End-to-end — Playwright drives the full flow on the live URL",
       "command": "npm run gate:e2e",
-      "status": "pending",
+      "status": "implemented",
       "description": "intake -> adjudication with verified citations -> confirm -> letter created with tracking -> SC-100 rendered, against the deployed URL."
     },
     {
       "id": "grounding",
       "title": "Grounding — every reported status carries a tool-result id",
       "command": "npm run gate:e2e",
-      "status": "pending",
+      "status": "implemented",
       "description": "No status the app reports is accepted unless backed by a tool result (statute match id, Lob object id, etc.). Enforced via the e2e assertions."
     }
   ]
