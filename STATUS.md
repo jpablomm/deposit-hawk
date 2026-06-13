@@ -7,10 +7,10 @@ _Last updated: 2026-06-13 — Claude-vision photo intake shipped; all 7 gates gr
 ## Where we are
 
 **DONE — California vertical slice + Claude-vision photo intake are live; all 7 gates pass on the deployed URL.**
-- **Vision-enabled URL (verified):** https://deposit-hawk-eoowx24dn-jpablomms-projects.vercel.app
-- `npm run gates -- --url=<live>` → `7 pass · 0 fail · 0 pending`, exit 0 (statute, math, form, act, extract, e2e, grounding).
-- Fresh-context verifier independently POSTed the fixture to the deployed /api/extract (3 items = $2,000) and reproduced the gate pass → `VISION DEPLOY VERDICT: PASS`.
-- ⚠️ The vision build is a **Preview** deployment; the production alias `deposit-hawk.vercel.app` still points to the earlier pre-vision build. Promote with `vercel --prod` when ready (production action — left to user).
+- **Production URL:** https://deposit-hawk.vercel.app — aliased to the exact verified vision build (`deposit-hawk-eoowx24dn-…`) via `vercel alias set` (no rebuild).
+- `npm run gates -- --url=https://deposit-hawk.vercel.app` → `7 pass · 0 fail · 0 pending`, exit 0 (statute, math, form, act, extract, e2e, grounding).
+- Alias confirmed serving the vision build: `/api/extract` → 400 (route exists) and the homepage carries the photo-upload UI; the e2e photo-intake test passes against the alias.
+- Fresh-context verifier independently POSTed the fixture to the deployed /api/extract (3 items = $2,000) → `VISION DEPLOY VERDICT: PASS`.
 
 **Next (enhancements, not required for DoD):** states 2+; handwriting demo; richer intake editing.
 
