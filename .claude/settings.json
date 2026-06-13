@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "agent",
+            "prompt": "Run `npm test` (the fast unit/math/statute-string-match suite, NOT e2e). If anything fails, return {\"ok\": false, \"reason\": \"<failing test>\"}. If all pass, return {\"ok\": true}."
+          }
+        ]
+      }
+    ]
+  }
+}

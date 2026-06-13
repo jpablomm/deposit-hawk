@@ -1,0 +1,39 @@
+{
+  "name": "deposit-hawk",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:sources": "tsx scripts/check-sources.ts",
+    "gate:statute": "tsx scripts/gates/statute.ts",
+    "gate:math": "vitest run tests/math",
+    "gate:form": "tsx scripts/gates/form.ts",
+    "gate:act": "tsx scripts/gates/act.ts",
+    "gate:e2e": "playwright test",
+    "gates": "tsx scripts/gates/run-all.ts"
+  },
+  "dependencies": {
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "dotenv": "^16.4.0",
+    "fast-check": "^3.23.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vercel": "^54.13.0",
+    "vitest": "^2.1.0"
+  }
+}

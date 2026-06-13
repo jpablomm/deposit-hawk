@@ -1,0 +1,48 @@
+{
+  "project": "deposit-hawk",
+  "definitionOfDone": "On the deployed Vercel URL, `npm run gates` exits 0: every statute citation is verbatim-matched to text fetched live from leginfo this run; the math passes property tests AND an independent reimplementation agrees to the cent; the populated SC-100 re-parses with every field equal to the case data; a Lob letter object is created in test mode with a render-URL PDF and a Lob-verified recipient address; a Playwright run completes intake -> adjudication -> confirm -> letter created -> SC-100 rendered against the live URL; and every status the app reports carries a tool-result id. A fresh-context verifier subagent independently reproduces that pass.",
+  "gates": [
+    {
+      "id": "statute",
+      "title": "Statute oracle — every citation verbatim from live leginfo",
+      "command": "npm run gate:statute",
+      "status": "pending",
+      "description": "No citation may exist in any generated letter that isn't string-matched to CA statute text fetched live this session."
+    },
+    {
+      "id": "math",
+      "title": "Math gate — property tests + independent reimplementation agree to the cent",
+      "command": "npm run gate:math",
+      "status": "pending",
+      "description": "Deadline/penalty math in deterministic code; fast-check over randomized (deposit, dates) cases; a second implementation written from statute text alone must agree exactly."
+    },
+    {
+      "id": "form",
+      "title": "Form oracle — populated SC-100 re-parses to the case data",
+      "command": "npm run gate:form",
+      "status": "pending",
+      "description": "Fill the official CA SC-100; re-parse the output PDF; assert every populated field equals the source case data."
+    },
+    {
+      "id": "act",
+      "title": "Act round-trip — Lob letter created, render PDF valid, address verified",
+      "command": "npm run gate:act",
+      "status": "pending",
+      "description": "Create a Lob letter object (test mode), confirm its render URL returns a valid PDF, and confirm the recipient address passes Lob verification."
+    },
+    {
+      "id": "e2e",
+      "title": "End-to-end — Playwright drives the full flow on the live URL",
+      "command": "npm run gate:e2e",
+      "status": "pending",
+      "description": "intake -> adjudication with verified citations -> confirm -> letter created with tracking -> SC-100 rendered, against the deployed URL."
+    },
+    {
+      "id": "grounding",
+      "title": "Grounding — every reported status carries a tool-result id",
+      "command": "npm run gate:e2e",
+      "status": "pending",
+      "description": "No status the app reports is accepted unless backed by a tool result (statute match id, Lob object id, etc.). Enforced via the e2e assertions."
+    }
+  ]
+}
