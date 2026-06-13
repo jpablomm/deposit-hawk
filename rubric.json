@@ -27,7 +27,7 @@
       "id": "act",
       "title": "Act round-trip — Lob letter created, render PDF valid, address verified",
       "command": "npm run gate:act",
-      "status": "pending",
+      "status": "implemented",
       "description": "Create a Lob letter object (test mode), confirm its render URL returns a valid PDF, and confirm the recipient address passes Lob verification."
     },
     {
