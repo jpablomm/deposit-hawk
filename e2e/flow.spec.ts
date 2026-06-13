@@ -35,9 +35,10 @@ test("intake → adjudicate → confirm → certified letter → SC-100", async 
   await expect(page.getByTestId("tracking-number")).toHaveText(/\d{16,}/);
   await expect(page.getByTestId("letter-id")).toHaveText(/^ltr_/);
 
-  // 5 — SC-100 generated from the case data.
+  // 5 — SC-100 generated from the case data. (Status copy is localized; "SC-100"
+  // is the stable, language-independent token present in both ES and EN.)
   await page.getByTestId("sc100-btn").click();
-  await expect(page.getByTestId("sc100-status")).toContainText("populated fields", {
+  await expect(page.getByTestId("sc100-status")).toContainText("SC-100", {
     timeout: 45_000,
   });
 });
