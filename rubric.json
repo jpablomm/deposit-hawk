@@ -13,7 +13,7 @@
       "id": "math",
       "title": "Math gate — property tests + independent reimplementation agree to the cent",
       "command": "npm run gate:math",
-      "status": "pending",
+      "status": "implemented",
       "description": "Deadline/penalty math in deterministic code; fast-check over randomized (deposit, dates) cases; a second implementation written from statute text alone must agree exactly."
     },
     {

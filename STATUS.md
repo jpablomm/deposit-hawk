@@ -2,14 +2,16 @@
 
 Living memory for the build. Update as work lands. `BRIEF.md` = spec, `rubric.json` = the gates, this file = what's done / verified / next / dead ends.
 
-_Last updated: 2026-06-13 — M1 complete & verified; M2 next._
+_Last updated: 2026-06-13 — M2 complete & verified; M3 next._
 
 ## Where we are
 
-**M1 done.** Statute oracle live-verified against leginfo. **Next: M2 — math engine (21-day deadline + ≤2× bad-faith penalty), property tests + independent reimplementation.**
+**M2 done.** Deterministic §1950.5 math engine, dual-implementation agreement to the cent. **Next: M3 — intake (typed + photo) with Claude vision extraction, low-confidence → needs-review.**
 
 ## Done & verified
 
+- **M2 — math engine.** `lib/math/{types,california,california.independent}.ts` + `lib/util/date.ts` (UTC calendar-day math). Integer cents only. Primary + an independent impl (written by a fresh context from statute text alone, imports only types). 21-day deadline ((h)(1)), ≤2× deposit statutory damages ((m)), actual damages = max(0, deposit − returned − lawful).
+  - _Verified:_ `gate:math` exit 0 — agreement test (5000 random cases, field-by-field equality to the cent) + 10 property/worked-example tests. Fresh-context verifier confirmed independence + gate pass → `MATH VERDICT: PASS`. `npm test` 25 tests green.
 - **M1 — statute oracle.** `lib/statute/{fetch,ca,snapshot}.ts`; 9 verbatim §1950.5 citations with subdivisions ((b)(1-3) deductions, (h)(1) deadline/itemize/return, (h)(7) bad-faith forfeiture, (m) ≤2× penalty + court discretion). `gate:statute` fetches live and verifies all 9 verbatim; offline snapshot test runs in `npm test`.
   - _Verified by fresh-context verifier:_ independently fetched §1950.5 (200, 193,100 bytes), all 9 quotes verbatim + all subdivisions correct → `STATUTE VERDICT: PASS`. `gate:statute` exit 0; `npm test` 14 tests green.
 - **M0 — scaffold (commit `c54f55e`).** Next.js 15 App Router + TS; `.gitignore` excludes `.env.local`, `node_modules`, `.next`, `.claude/settings.local.json`; `rubric.json` encodes the 6 gates; `scripts/gates/run-all.ts` reports pending/pass/fail; `vitest` + `tests/scaffold.test.ts` guard the DoD spec.
