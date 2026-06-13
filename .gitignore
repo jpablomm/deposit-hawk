@@ -5,6 +5,7 @@
 /.next
 /out
 next-env.d.ts
+*.tsbuildinfo
 
 # secrets — keep ONLY the example tracked
 .env*
@@ -19,8 +20,9 @@ next-env.d.ts
 /playwright-report
 /playwright/.cache
 
-# claude — share project settings + agents, keep personal perms local
+# claude — share project settings + agents, keep personal/local files out
 .claude/settings.local.json
+.claude/launch.json
 
 # misc
 *.log
