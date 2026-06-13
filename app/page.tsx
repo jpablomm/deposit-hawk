@@ -15,6 +15,14 @@ type Lang = "es" | "en";
 const COPY = {
   es: {
     tag: "Auto-ayuda legal",
+    lEyebrow: "TU DINERO, DE VUELTA",
+    lTitle: "Recupera tu depósito",
+    lSub: "Tu arrendador retuvo tu depósito. Leemos su carta, probamos lo que dice la ley y enviamos una carta de demanda certificada — por ti.",
+    lDiscTitle: "Preparación de documentos de autoayuda",
+    lDiscBody:
+      "Te ayudamos a preparar tus propios documentos legales. No somos un bufete y esto no es asesoría legal.",
+    lCta: "Empezar",
+    lTrust: "Sin abogados · Sin costos sorpresa · 10 minutos",
     eyebrow: "CALIFORNIA · CÓD. CIV. § 1950.5",
     heroTitle: "Tu casero se quedó con tu depósito.",
     heroSub:
@@ -87,6 +95,14 @@ const COPY = {
   },
   en: {
     tag: "Legal self-help",
+    lEyebrow: "YOUR MONEY, BACK",
+    lTitle: "Get your deposit back",
+    lSub: "Your landlord kept your deposit. We read their letter, prove what the law says, and mail a certified demand letter — for you.",
+    lDiscTitle: "Self-help document preparation",
+    lDiscBody:
+      "We help you prepare your own legal documents. We are not a law firm and this is not legal advice.",
+    lCta: "Get started",
+    lTrust: "No lawyers · No surprise fees · 10 minutes",
     eyebrow: "CALIFORNIA · CIV. CODE § 1950.5",
     heroTitle: "Your landlord kept your deposit.",
     heroSub:
@@ -203,6 +219,7 @@ export default function Home() {
   const [lang, setLang] = useState<Lang>("es");
   const t = COPY[lang];
 
+  const [started, setStarted] = useState(false);
   const [depositDollars, setDepositDollars] = useState(DEMO_CASE.depositCents / 100);
   const [moveOutDate, setMoveOutDate] = useState(DEMO_CASE.moveOutDate);
   const [adj, setAdj] = useState<AdjudicateResponse | null>(null);
@@ -349,23 +366,48 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[460px] px-4 py-6 flex flex-col gap-5">
-        {/* ===== Landing hero ===== */}
-        <section className="rounded-[24px] bg-paper border border-line shadow-card p-6 flex flex-col gap-4">
-          <span className="text-[12px] font-bold tracking-[1.6px] text-pine">{t.eyebrow}</span>
-          <h2 className="font-serif text-[34px] leading-[1.05] font-semibold text-forest -tracking-[0.5px] m-0">
-            {t.heroTitle}
-          </h2>
-          <p className="text-[15.5px] leading-[1.55] text-muted m-0">{t.heroSub}</p>
+      {!started ? (
+        /* ===== Screen 0 · Landing ===== */
+        <main className="mx-auto w-full max-w-[460px] px-5 pt-8 pb-7 flex flex-col gap-6 min-h-[calc(100vh-61px)]">
+          <div className="flex justify-center pt-2 pb-1">
+            <div className="relative w-[172px] h-[152px]">
+              <div className="absolute left-[30px] top-[10px] w-[116px] h-[140px] bg-white border border-[#E7E2D7] rounded-[11px] -rotate-[5deg] py-4 px-3.5 flex flex-col gap-2 shadow-[0_18px_32px_-16px_rgba(20,45,30,.4)]">
+                <div className="h-[7px] w-[62%] rounded bg-[#E7E2D6]" />
+                <div className="h-[7px] w-[88%] rounded bg-[#EDE8DD]" />
+                <div className="h-[7px] w-[74%] rounded bg-[#EDE8DD]" />
+                <div className="h-[18px] w-[70%] rounded-md bg-cite-bg flex items-center px-[7px] mt-0.5">
+                  <span className="font-mono text-[9px] font-semibold text-cite-ink">§1950.5</span>
+                </div>
+                <div className="h-[7px] w-[84%] rounded bg-[#EDE8DD]" />
+                <div className="h-[7px] w-[56%] rounded bg-[#EDE8DD]" />
+              </div>
+              <div className="absolute right-[2px] bottom-0 w-[54px] h-[54px] rounded-full bg-pine grid place-items-center border-[3px] border-paper shadow-[0_12px_24px_-8px_rgba(44,106,74,.75)]">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <span className="text-[12px] font-bold tracking-[1.6px] text-pine">{t.lEyebrow}</span>
+            <h2 className="font-serif text-[38px] leading-[1.05] font-semibold text-forest -tracking-[0.5px] m-0">{t.lTitle}</h2>
+            <p className="text-[16px] leading-[1.55] text-muted m-0">{t.lSub}</p>
+          </div>
+          <div className="flex-1" />
           <div className="flex gap-3 items-start p-3.5 bg-[#F1EFE8] border border-line2 rounded-[15px]">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C6A4A" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="flex-none mt-0.5"><path d="M12 3l7 3v6c0 4-3 7-7 8-4-1-7-4-7-8V6z" /><polyline points="9 12 11 14 15 9" /></svg>
             <div className="flex flex-col gap-0.5">
-              <span className="text-[13.5px] font-bold text-[#2a382f]">{t.discTitle}</span>
-              <span className="text-[12.5px] leading-[1.45] text-muted">{t.discBody}</span>
+              <span className="text-[13.5px] font-bold text-[#2a382f]">{t.lDiscTitle}</span>
+              <span className="text-[12.5px] leading-[1.45] text-muted">{t.lDiscBody}</span>
             </div>
           </div>
-        </section>
-
+          <div className="flex flex-col gap-3">
+            <button data-testid="start-btn" onClick={() => setStarted(true)} className={primaryBtn}>
+              {t.lCta}{Ico.arrow}
+            </button>
+            <span className="text-center text-[12px] text-subtle font-medium">{t.lTrust}</span>
+          </div>
+        </main>
+      ) : (
+      <main className="mx-auto w-full max-w-[460px] px-4 py-6 flex flex-col gap-5">
         {/* ===== Intake ===== */}
         <section className="rounded-[24px] bg-paper border border-line shadow-card p-6 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
@@ -684,6 +726,7 @@ export default function Home() {
           {t.footer}
         </p>
       </main>
+      )}
     </div>
   );
 }

@@ -12,6 +12,9 @@ test("intake → adjudicate → confirm → certified letter → SC-100", async 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Deposit Hawk" })).toBeVisible();
 
+  // 0 — Landing screen: enter the flow.
+  await page.getByTestId("start-btn").click();
+
   // 1 — Adjudicate the prefilled California demo case.
   await page.getByTestId("adjudicate-btn").click();
 
@@ -49,6 +52,7 @@ test("intake → adjudicate → confirm → certified letter → SC-100", async 
  */
 test("photo intake → vision extract → adjudicate", async ({ page }) => {
   await page.goto("/");
+  await page.getByTestId("start-btn").click();
   await page
     .getByTestId("photo-input")
     .setInputFiles(path.join(process.cwd(), "tests/fixtures/deduction-letter.png"));
